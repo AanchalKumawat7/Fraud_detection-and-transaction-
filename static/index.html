@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Smart Digital Payment & Fraud Detection System</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">FinTech Risk Analytics</p>
+        <h1>Smart Digital Payment & Fraud Detection System</h1>
+      </div>
+      <div class="header-actions">
+        <button id="resetButton" class="secondary">Reset Demo Data</button>
+        <span class="live-pill">Live Risk Engine</span>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <button class="nav-button active" type="button" data-view-target="overview">Overview</button>
+        <button class="nav-button" type="button" data-view-target="transaction">New Transaction</button>
+        <button class="nav-button" type="button" data-view-target="otp">OTP Verification</button>
+        <button class="nav-button" type="button" data-view-target="wallets">Wallets</button>
+        <button class="nav-button" type="button" data-view-target="history">Transaction History</button>
+        <button class="nav-button" type="button" data-view-target="alerts">Risk Alerts</button>
+        <button class="nav-button" type="button" data-view-target="risk">Risk Engine</button>
+      </aside>
+
+      <section class="content">
+        <section class="view active" data-view="overview">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">Operations</p>
+              <h2>Dashboard Overview</h2>
+            </div>
+            <span class="status-chip">Active</span>
+          </div>
+
+          <div class="metrics" aria-label="Transaction analytics">
+            <article class="metric">
+              <span>Total Transactions</span>
+              <strong id="totalTransactions">0</strong>
+            </article>
+            <article class="metric">
+              <span>Approved</span>
+              <strong id="approvedTransactions">0</strong>
+            </article>
+            <article class="metric danger">
+              <span>Blocked</span>
+              <strong id="blockedTransactions">0</strong>
+            </article>
+            <article class="metric warn">
+              <span>OTP Verification</span>
+              <strong id="otpTransactions">0</strong>
+            </article>
+            <article class="metric">
+              <span>Avg Fraud Score</span>
+              <strong id="averageScore">0.00</strong>
+            </article>
+          </div>
+
+          <div class="action-grid">
+            <button type="button" class="action-card" data-view-target="transaction">
+              <span>Create</span>
+              <strong>New Transaction</strong>
+            </button>
+            <button type="button" class="action-card" data-view-target="otp">
+              <span>Verify</span>
+              <strong>OTP Queue</strong>
+            </button>
+            <button type="button" class="action-card" data-view-target="wallets">
+              <span>Manage</span>
+              <strong>Wallet Balances</strong>
+            </button>
+            <button type="button" class="action-card" data-view-target="history">
+              <span>Review</span>
+              <strong>Transaction History</strong>
+            </button>
+            <button type="button" class="action-card" data-view-target="alerts">
+              <span>Monitor</span>
+              <strong>Risk Alerts</strong>
+            </button>
+          </div>
+          <section class="panel heatmap-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Live Monitoring</p>
+                <h2>Fraud Heatmap</h2>
+              </div>
+            </div>
+            <div id="heatmapGrid" class="heatmap-grid"></div>
+          </section>
+        </section>
+
+        <section class="view" data-view="transaction">
+          <form id="transactionForm" class="panel transaction-card">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Payments</p>
+                <h2>New Transaction</h2>
+              </div>
+              <output id="riskPreview" class="status-chip">Ready</output>
+            </div>
+
+            <label>
+              Sender
+              <select name="sender_id" id="senderSelect" required></select>
+            </label>
+
+            <label>
+              Receiver
+              <select name="receiver_id" id="receiverSelect" required></select>
+            </label>
+
+            <div class="form-grid">
+              <label>
+                Amount
+                <input name="amount" type="number" min="1" value="2500" required>
+              </label>
+              <label>
+                Time
+                <input name="transaction_time" type="datetime-local">
+              </label>
+            </div>
+
+            <div class="form-grid">
+              <label>
+                Location
+                <input name="location" id="locationInput" value="Jaipur" required>
+              </label>
+              <label>
+                Device ID
+                <input name="device_id" id="deviceInput" value="IPHONE-15-AAN" required>
+              </label>
+            </div>
+
+            <div class="quick-actions">
+              <button type="button" data-scenario="normal">Normal</button>
+              <button type="button" data-scenario="highAmount">High Amount</button>
+              <button type="button" data-scenario="newDevice">New Device</button>
+              <button type="button" data-scenario="geoRisk">Geo Risk</button>
+            </div>
+
+            <div id="liveRiskBox" class="risk-box low">
+              <div>
+                <span>Risk Preview</span>
+                <strong id="liveRiskTitle">LOW | 0.00</strong>
+              </div>
+              <p id="liveRiskReasons">NORMAL_BEHAVIOR</p>
+            </div>
+            <div id="riskTelemetry" class="telemetry-grid"></div>
+
+            <button class="primary" type="submit">Submit Transaction</button>
+            <p id="resultMessage" class="result-message" role="status"></p>
+          </form>
+        </section>
+
+        <section class="view" data-view="otp">
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Step-Up Authentication</p>
+                <h2>OTP Verification Queue</h2>
+              </div>
+              <span class="status-chip">Code 123456</span>
+            </div>
+            <div id="otpList" class="otp-list"></div>
+            <form id="otpForm" class="otp-form">
+              <label>
+                Transaction ID
+                <input name="transaction_id" id="otpTransactionInput" placeholder="TXN-..." required>
+              </label>
+              <label>
+                OTP Code
+                <input name="otp_code" value="123456" required>
+              </label>
+              <button class="primary" type="submit">Verify OTP</button>
+              <p id="otpMessage" class="result-message" role="status"></p>
+            </form>
+          </section>
+        </section>
+
+        <section class="view" data-view="wallets">
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Wallets</p>
+                <h2>User Balances</h2>
+              </div>
+            </div>
+            <div id="usersList" class="users-list"></div>
+          </section>
+        </section>
+
+        <section class="view" data-view="history">
+          <section class="panel transactions-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Ledger</p>
+                <h2>Transaction History</h2>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Txn ID</th>
+                    <th>Sender</th>
+                    <th>Receiver</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Risk</th>
+                    <th>Score</th>
+                    <th>Signals</th>
+                  </tr>
+                </thead>
+                <tbody id="transactionsTable"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" data-view="alerts">
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Risk Alerts</p>
+                <h2>Suspicious Activity</h2>
+              </div>
+            </div>
+            <div id="alertsList" class="alerts-list"></div>
+          </section>
+        </section>
+
+        <section class="view" data-view="risk">
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Risk Engine</p>
+                <h2>Fraud Controls</h2>
+              </div>
+              <span class="status-chip">Online</span>
+            </div>
+            <div class="control-grid">
+              <article>
+                <span>ML Ensemble</span>
+                <strong>RF + XGBoost</strong>
+              </article>
+              <article>
+                <span>Device Trust</span>
+                <strong>Enabled</strong>
+              </article>
+              <article>
+                <span>Geo Risk</span>
+                <strong>Enabled</strong>
+              </article>
+              <article>
+                <span>OTP Threshold</span>
+                <strong>0.45+</strong>
+              </article>
+            </div>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

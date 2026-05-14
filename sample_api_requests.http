@@ -1,0 +1,35 @@
+### Analytics
+GET http://127.0.0.1:8000/api/analytics
+
+### Users
+GET http://127.0.0.1:8000/api/users
+
+### Normal approved transaction
+POST http://127.0.0.1:8000/api/transactions
+Content-Type: application/json
+
+{
+  "sender_id": "USR-1001",
+  "receiver_id": "USR-1002",
+  "amount": 2000,
+  "location": "Jaipur",
+  "device_id": "IPHONE-15-AAN"
+}
+
+### High-risk blocked transaction
+POST http://127.0.0.1:8000/api/transactions
+Content-Type: application/json
+
+{
+  "sender_id": "USR-1001",
+  "receiver_id": "USR-1003",
+  "amount": 150000,
+  "location": "Kolkata",
+  "device_id": "UNKNOWN-DEVICE"
+}
+
+### Reset demo data
+POST http://127.0.0.1:8000/api/reset
+Content-Type: application/json
+
+{}
